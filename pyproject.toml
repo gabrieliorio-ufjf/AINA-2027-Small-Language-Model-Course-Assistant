@@ -1,0 +1,22 @@
+[project]
+name = "masters"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic[bedrock]>=1.11.0,<2",
+    "certifi>=2026.7.22",
+    "chromadb>=1.5.9",
+    "langchain-anthropic>=1.7.5",
+    "langchain-community>=0.4.2",
+    "langchain-experimental>=0.4.2",
+    "langchain-neo4j>=0.10.0",
+    "langchain-ollama>=1.1.0",
+    "langchain-text-splitters>=1.1.2",
+    "numpy>=2.5.3",
+    "ollama>=0.6.3",
+    "pypdf>=6.19.0",
+    "python-dotenv>=1.2.3",
+    "tokenizers>=0.23.3",
+]
