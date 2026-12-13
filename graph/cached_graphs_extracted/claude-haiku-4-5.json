@@ -1,0 +1,6404 @@
+{
+  "run_id": "claude-haiku-4-5__tool__agnostic",
+  "config": {
+    "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "schema_mode": "agnostic",
+    "ignore_tool_usage": false,
+    "chunker": "pages-v1",
+    "chunk_size": 4000,
+    "chunk_overlap": 300
+  },
+  "usage": {
+    "input_tokens": 33662,
+    "output_tokens": 27501,
+    "usd": 0.17
+  },
+  "empty_chunks": [],
+  "schema_coverage": {
+    "expected_nodes_found": [],
+    "expected_nodes_missing": [],
+    "extra_node_labels": [],
+    "expected_rels_found": [],
+    "expected_rels_missing": [],
+    "extra_rel_types": []
+  },
+  "calls": [
+    {
+      "chunk": 10,
+      "chars": 3424,
+      "depth": 0,
+      "nodes": 16,
+      "stop_reason": "tool_use",
+      "input_tokens": 2785,
+      "output_tokens": 1079
+    },
+    {
+      "chunk": 4,
+      "chars": 3276,
+      "depth": 0,
+      "nodes": 24,
+      "stop_reason": "tool_use",
+      "input_tokens": 2780,
+      "output_tokens": 1619
+    },
+    {
+      "chunk": 8,
+      "chars": 3333,
+      "depth": 0,
+      "nodes": 22,
+      "stop_reason": "tool_use",
+      "input_tokens": 2717,
+      "output_tokens": 1746
+    },
+    {
+      "chunk": 2,
+      "chars": 3157,
+      "depth": 0,
+      "nodes": 31,
+      "stop_reason": "tool_use",
+      "input_tokens": 2785,
+      "output_tokens": 1927
+    },
+    {
+      "chunk": 6,
+      "chars": 3879,
+      "depth": 0,
+      "nodes": 29,
+      "stop_reason": "tool_use",
+      "input_tokens": 2937,
+      "output_tokens": 1894
+    },
+    {
+      "chunk": 11,
+      "chars": 2371,
+      "depth": 0,
+      "nodes": 37,
+      "stop_reason": "tool_use",
+      "input_tokens": 2469,
+      "output_tokens": 2147
+    },
+    {
+      "chunk": 1,
+      "chars": 3339,
+      "depth": 0,
+      "nodes": 26,
+      "stop_reason": "tool_use",
+      "input_tokens": 2718,
+      "output_tokens": 1954
+    },
+    {
+      "chunk": 7,
+      "chars": 3568,
+      "depth": 0,
+      "nodes": 36,
+      "stop_reason": "tool_use",
+      "input_tokens": 2868,
+      "output_tokens": 2996
+    },
+    {
+      "chunk": 0,
+      "chars": 3656,
+      "depth": 0,
+      "nodes": 38,
+      "stop_reason": "tool_use",
+      "input_tokens": 2843,
+      "output_tokens": 2855
+    },
+    {
+      "chunk": 9,
+      "chars": 3702,
+      "depth": 0,
+      "nodes": 37,
+      "stop_reason": "tool_use",
+      "input_tokens": 2960,
+      "output_tokens": 2782
+    },
+    {
+      "chunk": 5,
+      "chars": 3498,
+      "depth": 0,
+      "nodes": 41,
+      "stop_reason": "tool_use",
+      "input_tokens": 2872,
+      "output_tokens": 3603
+    },
+    {
+      "chunk": 3,
+      "chars": 3892,
+      "depth": 0,
+      "nodes": 38,
+      "stop_reason": "tool_use",
+      "input_tokens": 2928,
+      "output_tokens": 2899
+    }
+  ],
+  "graph_documents": [
+    {
+      "source": {
+        "page_content": "Banco de Dados\nBancos de Dados Distribuídos\nArmazenamento\nNoSQL\nProf. Victor Ströele · PGCC / UFJF\nvictor.stroele@ufjf.br\n\nRoteiro da aula\n• Parte 1. Por que NoSQL? O contexto que levou a indústria a relaxar as premissas do modelo\nrelacional, e os dois artigos que fundaram a área.\n• Parte 2. Taxonomia: chave-valor, documento, família de colunas e grafo. Para cada família, o\nmodelo de dados, os sistemas de referência e os casos de uso.\n• Parte 3. Teorema CAP: o que um sistema distribuído é obrigado a sacrificar quando a rede\nfalha.\n• Parte 4. Consistência: do modelo forte ao eventual, passando por quóruns, réplicas, conflitos\ne mecanismos de convergência.\n• Parte 5. Síntese: quando NoSQL é a escolha errada e as conexões com as próximas aulas do\ncurso.\nAo longo da aula faremos quatro demonstrações no terminal: Redis, MongoDB, Neo4j e um experimento com\no teorema CAP em um cluster Cassandra de três nós.\n\nParte 1 · Por que NoSQL?\nO curso construiu, até aqui, a teoria de bancos de dados distribuídos sobre\no modelo relacional e as transações ACID (atomicidade, consistência,\nisolamento e durabilidade).\nNesta parte, vemos o que aconteceu quando a escala das aplicações web\ntornou essas premissas caras demais.\nRoteiro: 1. Por que NoSQL? 2. Taxonomia   3. Teorema CAP   4. Consistência   5. Síntese\n\nDe onde viemos: o que já sabemos\n• Fragmentação horizontal e vertical: como dividir uma relação em pedaços menores.\n• Alocação: decidir em quais nós da rede cada fragmento reside.\n• Replicação total ou parcial, e a regra prática associada: replicar compensa quando as leituras\ndominam as atualizações.\n• Processamento de consultas distribuído: localizar fragmentos e mover o mínimo de dados\npela rede.\n• Tudo isso foi construído assumindo o modelo relacional, esquema fixo e transações ACID.\nA pergunta desta aula: o que ganhamos, e o que perdemos, quando abrimos mão de parte\ndessas garantias em troca de escala horizontal e disponibilidade?\nVeremos que as decisões continuam sendo fragmentação, alocação e replicação, com outros\nnomes e tomadas pelo próprio sistema.\n\nAs premissas do modelo relacional\n• Esquema definido antes de os dados chegarem: toda linha obedece à estrutura da tabela.\n• Transações ACID como contrato entre o banco e a aplicação.\n• Consultas livres em SQL, com junções arbitrárias entre quaisquer tabelas.\n• Normalização para eliminar redundância: cada fato é armazenado uma única vez.\n• Crescimento por escala vertical: quando falta capacidade, adquire-se um servidor maior.\nNada disso está errado. Esse conjunto continua sendo a melhor escolha para a maior parte\ndos sistemas corporativos.\nO que estudamos hoje são os casos em que ele deixa de caber, por volume, por variedade\ndos dados ou por exigência de disponibilidade.\n\nO que mudou nos anos 2000\n• Escala de usuários: aplicações web passam a atender milhões de acessos simultâneos, com\npicos imprevisíveis.\n• Variedade dos dados: perfis, registros de eventos e catálogos são dados semiestruturados,\ncuja forma evolui constantemente.\n• Disponibilidade como requisito de negócio: minutos fora do ar custam vendas e reputação.\nPara muitas aplicações, estar indisponível é pior do que exibir um dado levemente\ndesatualizado.\n• Latência em escala global: usuários em vários continentes esperam resposta em\nmilissegundos, o que exige réplicas geograficamente próximas deles.\nO limite econômico: a escala vertical atinge um teto físico, e o custo cresce mais rápido que a\ncapacidade.\nA alternativa é a escala horizontal: muitos servidores comuns em vez de um servidor\nexcepcional. Escalar horizontalmente significa distribuir dados, que é exatamente o problema\ndeste curso.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 0,
+          "page_start": 1,
+          "page_end": 6
+        }
+      },
+      "nodes": [
+        {
+          "id": "Victor Ströele",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Pgcc",
+          "type": "Organization",
+          "properties": {}
+        },
+        {
+          "id": "Ufjf",
+          "type": "Organization",
+          "properties": {}
+        },
+        {
+          "id": "Nosql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Bancos De Dados Distribuídos",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Armazenamento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Relacional",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Transações Acid",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Fragmentação Horizontal",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Fragmentação Vertical",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replicação",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Processamento De Consultas Distribuído",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Taxonomia Nosql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Chave-Valor",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Família De Colunas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Grafo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Teorema Cap",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Disponibilidade",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Tolerância A Partições",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência Forte",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência Eventual",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quóruns",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Réplicas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Conflitos",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Mecanismos De Convergência",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Neo4J",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Sql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Normalização",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Escala Vertical",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Escala Horizontal",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Esquema Fixo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Dados Semiestruturados",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Latência",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Victor Ströele",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Pgcc",
+            "type": "Organization"
+          },
+          "type": "AFFILIATED_WITH",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Victor Ströele",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Ufjf",
+            "type": "Organization"
+          },
+          "type": "AFFILIATED_WITH",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "RELATED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "ALTERNATIVE_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Transações Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Fragmentação Horizontal",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Fragmentação Vertical",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Processamento De Consultas Distribuído",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Taxonomia Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "type": "CLASSIFIES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Taxonomia Nosql",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Taxonomia Nosql",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Família De Colunas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Taxonomia Nosql",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Taxonomia Nosql",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Disponibilidade",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Tolerância A Partições",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PART_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Forte",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "TYPE_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Eventual",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "TYPE_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quóruns",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Réplicas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Conflitos",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "RELATED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mecanismos De Convergência",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Redis",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neo4J",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Família De Colunas",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "LANGUAGE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Normalização",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "PRINCIPLE_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Escala Vertical",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "STRATEGY_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Escala Horizontal",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "type": "STRATEGY_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Esquema Fixo",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Relacional",
+            "type": "Concept"
+          },
+          "type": "CHARACTERISTIC_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dados Semiestruturados",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Latência",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bancos De Dados Distribuídos",
+            "type": "Concept"
+          },
+          "type": "CHALLENGE_FOR",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Escala vertical e escala horizontal\nEscala vertical (um servidor maior)\n• Simples para o software: nada muda na\naplicação.\n• O custo cresce mais que linearmente com a\ncapacidade.\n• Existe um teto físico de CPU, memória e\ndisco.\n• O servidor único permanece como ponto\núnico de falha.\nEscala horizontal (mais servidores)\n• Nós de hardware comum, adicionados\nconforme a demanda.\n• Custo aproximadamente linear e sem teto\nprático.\n• A falha de um nó deixa de ser exceção e\npassa a ser rotina operacional.\n• Exige repensar o software: os dados ficam\nparticionados entre nós, e junções e\ntransações passam a atravessar a rede.\nNa terminologia do curso: particionar dados entre nós é fragmentação e alocação. Os sistemas NoSQL\nautomatizam o que a metodologia clássica fazia em tempo de projeto.\n\nDois artigos que fundaram a área\nGoogle Bigtable (OSDI, 2006)\n• Um mapa esparso, distribuído e persistente, ordenado pela chave da linha, construído para\nindexar a web com hardware comum.\n• Deu origem ao modelo de família de colunas.\n• Descendentes diretos: HBase e o modelo de dados do Cassandra.\nAmazon Dynamo (SOSP, 2007)\n• Um armazém chave-valor projetado para nunca recusar uma escrita: o carrinho de compras da\nAmazon não podia sair do ar.\n• Introduziu na indústria os quóruns, o consistent hashing (particionamento por hash em anel) e\na consistência eventual.\n• Descendentes diretos: DynamoDB, Riak e a camada de distribuição do Cassandra.\nQuase todos os sistemas NoSQL relevantes descendem de ideias desses dois trabalhos: o Bigtable contribuiu\ncom o modelo de dados, o Dynamo com a arquitetura de disponibilidade e replicação. Ambos serão citados\nao longo de toda a aula.\n\nO que é NoSQL e o que não é?\n• O nome surgiu em 2009 como identificação de um encontro de desenvolvedores. Nunca\nhouve uma definição formal.\n• A leitura mais útil é Not Only SQL: esses sistemas convivem com o relacional, não o\nsubstituem.\n• Traços comuns às famílias: esquema flexível, escala horizontal nativa, interfaces de acesso\nmais simples que o SQL completo e garantias de consistência relaxadas em graus variados.\n• Vários desses sistemas oferecem hoje linguagens de consulta parecidas com SQL (a CQL do\nCassandra, por exemplo). A diferença real está no modelo de dados e nas garantias, não na\nsintaxe.\n• NoSQL não é um modelo de dados único: é um nome coletivo para uma família de modelos\nque fizeram escolhas diferentes de compromisso entre consistência, disponibilidade e\ndesempenho.\n\nA ideia central: orientação a agregados\n• Agregado: a unidade de dados que a aplicação lê e grava junta. Ex.: o valor associado a uma\nchave.\n• É a ideia da fragmentação horizontal derivada\n• No relacional, um pedido de comércio eletrônico se torna quatro ou cinco tabelas\nnormalizadas, remontadas por junção a cada leitura.\n• No modelo orientado a agregados, o pedido inteiro é armazenado como uma unidade, com\nitens e endereço de entrega dentro dele.\n• Consequência para a distribuição: o agregado é a unidade natural de particionamento e de\nreplicação. Ele reside inteiro em um nó, de modo que a operação típica acessa um único\nservidor.\n• Chave-valor, documento e família de colunas são modelos orientados a agregado, variando\napenas em quanto o Sistema enxerga dentro dos agregados.\n• O modelo de grafo é a exceção: nele, o valor está nas conexões entre os registros.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 1,
+          "page_start": 7,
+          "page_end": 10
+        }
+      },
+      "nodes": [
+        {
+          "id": "Escala Vertical",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Escala Horizontal",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Google Bigtable",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Amazon Dynamo",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Dynamodb",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Nosql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Relacional",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Chave-Valor",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Família De Colunas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Grafo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Agregado",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Fragmentação",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Particionamento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replicação",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistent Hashing",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quóruns",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência Eventual",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Esquema Flexível",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Osdi 2006",
+          "type": "Event",
+          "properties": {}
+        },
+        {
+          "id": "Sosp 2007",
+          "type": "Event",
+          "properties": {}
+        },
+        {
+          "id": "2009",
+          "type": "Event",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Google Bigtable",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Modelo Família De Colunas",
+            "type": "Concept"
+          },
+          "type": "ORIGINATED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Google Bigtable",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Hbase",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Google Bigtable",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Consistent Hashing",
+            "type": "Concept"
+          },
+          "type": "INTRODUCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Quóruns",
+            "type": "Concept"
+          },
+          "type": "INTRODUCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Consistência Eventual",
+            "type": "Concept"
+          },
+          "type": "INTRODUCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Dynamodb",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Riak",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Chave-Valor",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Documento",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Família De Colunas",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Modelo Grafo",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Esquema Flexível",
+            "type": "Concept"
+          },
+          "type": "CHARACTERISTIC",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Escala Horizontal",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Escala Horizontal",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Particionamento",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Escala Horizontal",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Replicação",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Agregado",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Fragmentação",
+            "type": "Concept"
+          },
+          "type": "RELATED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Agregado",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Particionamento",
+            "type": "Concept"
+          },
+          "type": "UNIT_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Modelo Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Agregado",
+            "type": "Concept"
+          },
+          "type": "ORIENTED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Modelo Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Agregado",
+            "type": "Concept"
+          },
+          "type": "ORIENTED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Modelo Família De Colunas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Agregado",
+            "type": "Concept"
+          },
+          "type": "ORIENTED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Google Bigtable",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Osdi 2006",
+            "type": "Event"
+          },
+          "type": "PUBLISHED_AT",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Sosp 2007",
+            "type": "Event"
+          },
+          "type": "PUBLISHED_AT",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "2009",
+            "type": "Event"
+          },
+          "type": "NAMED_IN",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Um pedido, dois mundos\nRelacional normalizado\npedidos(id, cliente_id, data, total)\nitens_pedido(pedido_id, produto_id,\nqtd, preco)\nprodutos(id, nome, categoria)\nenderecos(id, cliente_id, rua, cidade)\n• Ler o pedido completo exige três junções.\n• Cada fato existe uma única vez.\n• Qualquer consulta nova é natural.\nDocumento (agregado)\n{ \"pedido_id\": 8712,\n\"cliente\": { \"id\": 55, \"nome\": \"Ana\" },\n\"data\": \"2026-07-22\",\n\"itens\": [\n{ \"produto\": \"Teclado\", \"qtd\": 1,\n\"preco\": 180.0 },\n{ \"produto\": \"Mouse\",   \"qtd\": 2,\n\"preco\": 65.0 } ],\n\"entrega\": { \"rua\": \"R. Halfeld\",\n\"cidade\": \"JF\" },\n\"total\": 310.0 }\n• Uma leitura devolve o pedido inteiro, sem junção.\n• Dados do produto ficam duplicados entre pedidos.\n• Consultas fora do desenho do agregado ficam\ncaras.\n\nPerguntas para discussão (Parte 1)\n1. Sua aplicação lê o pedido completo em 99% dos acessos. O modelo normalizado\nem quatro tabelas ajuda ou atrapalha? O que exatamente se perde ao\ndesnormalizar?\n2. Por que a escala horizontal obriga a repensar o software, em vez de ser apenas\numa decisão de infraestrutura (comprar mais máquinas)?\n3. O carrinho de compras da Amazon motivou o projeto do Dynamo. Por que um\ncarrinho tolera um dado momentaneamente desatualizado, e um saldo bancário\nnão?\n\nRespostas comentadas (Parte 1)\n1. Atrapalha no caminho de leitura mais frequente: as mesmas três junções são executadas\nmilhões de vezes para remontar o mesmo agregado. Ao desnormalizar, ganha-se a leitura em\num único acesso e perdem-se as consultas livres baratas, além de se assumir uma\nredundância que a aplicação precisa manter.\n2. Porque os dados passam a residir em nós diferentes. Junções tornam-se operações de rede,\nfalhas parciais tornam-se eventos rotineiros e o particionamento precisa ser decidido. A\naplicação e o modelo de dados sentem essas escolhas, não apenas a infraestrutura.\n3. No carrinho, o custo de uma anomalia é baixo e pode ser corrigido pelo usuário (um item\nreaparece). No saldo, uma leitura desatualizada pode resultar em um gasto duplicado. O\ncusto do erro determina quanta consistência vale a pena pagar.\n\nParte 2 · Taxonomia: as quatro famílias\nChave-valor, documento, família de colunas e grafo\nPara cada família: o modelo de dados, como ela se distribui, os sistemas\nde referência e os casos de uso adequados e inadequados.\nRoteiro: 1. Por que NoSQL?   2. Taxonomia 3. Teorema CAP   4. Consistência   5. Síntese\n\nVisão geral das quatro famílias\n• Chave-valor: um dicionário distribuído. O sistema não interpreta o conteúdo do valor.\nExemplos: Redis, DynamoDB, Riak.\n• Documento: agregados aninhados (em geral JSON) que o sistema entende, consulta e indexa.\nExemplos: MongoDB, Couchbase.\n• Família de colunas: uma tabela esparsa e ordenada pela chave, com colunas dinâmicas por\nlinha. Exemplos: Cassandra, HBase, Bigtable.\n• Grafo: nós e relacionamentos como elementos de primeira classe do modelo. Exemplos:\nNeo4j, Amazon Neptune, Memgraph.\n• A complexidade do modelo de dados cresce na ordem acima.\n• As três primeiras famílias são orientadas a agregado.\n• O grafo segue outro princípio: o valor está nas conexões, o que traz consequências importantes\npara a distribuição.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 2,
+          "page_start": 11,
+          "page_end": 15
+        }
+      },
+      "nodes": [
+        {
+          "id": "Pedido",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cliente",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Produto",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Endereco",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Item Pedido",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Relacional Normalizado",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Modelo Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Chave-Valor",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Familia De Colunas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Grafo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Couchbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Bigtable",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Neo4J",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Amazon Neptune",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Memgraph",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Nosql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Teorema Cap",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistencia",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Escala Horizontal",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Carrinho De Compras",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Saldo Bancario",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Amazon",
+          "type": "Organization",
+          "properties": {}
+        },
+        {
+          "id": "Ana",
+          "type": "Person",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cliente",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Item Pedido",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Endereco",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Item Pedido",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Produto",
+            "type": "Concept"
+          },
+          "type": "REFERENCES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Modelo Relacional Normalizado",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "type": "REPRESENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Modelo Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "type": "REPRESENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Dynamodb",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Couchbase",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Familia De Colunas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Familia De Colunas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Hbase",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Familia De Colunas",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bigtable",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Amazon Neptune",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Memgraph",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Familia De Colunas",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Carrinho De Compras",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Dynamo",
+            "type": "System"
+          },
+          "type": "MOTIVATED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamo",
+            "type": "System"
+          },
+          "target": {
+            "id": "Amazon",
+            "type": "Organization"
+          },
+          "type": "DEVELOPED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ana",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Pedido",
+            "type": "Concept"
+          },
+          "type": "PLACED",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Chave-valor: o modelo mais simples\n• Três operações: get(chave), put(chave, valor) e delete(chave).\n• O valor é\nopaco para o sistema: pode ser texto, JSON ou binário. Não existe consulta pelo\nconteúdo do valor, apenas pela chave.\n• É dessa restrição que vem a escalabilidade: o hash da chave determina o nó responsável, de\nmodo que toda operação acessa um único servidor, sem coordenação.\n• O projeto das chaves substitui o esquema: convenções como sessao:{usuario} ou\ncarrinho:{usuario} organizam o espaço de nomes.\n• Sistemas de referência: Redis (em memória, com estruturas de dados ricas), Amazon\nDynamoDB (serviço gerenciado, herdeiro direto do artigo do Dynamo) e Riak.\nNa terminologia do curso: o particionamento por hash da chave corresponde à fragmentação horizontal\nprimária por hash do atributo de chave, com a alocação decidida pela função de hash em vez do projetista.\n\nChave-valor: usos adequados e limitações\nUsos adequados\n• Cache de resultados caros de computar.\n• Sessões de usuário e tokens com prazo de\nexpiração.\n• Carrinho de compras, contadores, filas\nsimples.\n• Em geral: acessos em que a aplicação já\npossui a chave.\nLimitações\n• Buscar por um atributo do valor. Por\nexemplo, todos os carrinhos que contêm um\nproduto.\n• Relacionamentos entre chaves.\n• Transações envolvendo várias chaves.\n• Relatórios e agregações: o sistema não\ninterpreta o conteúdo.\nO arranjo mais comum na prática é um Redis à frente do banco relacional, absorvendo as leituras repetitivas.\nNão se trata de substituição, e sim de divisão de trabalho.\n\nDemonstração 1 · Redis\n$ docker exec -it demo-redis redis-cli\n> SET sessao:victor '{\"perfil\":\"prof\",\"tema\":\"nosql\"}'\nOK\n> GET sessao:victor\n\"{\\\"perfil\\\":\\\"prof\\\",\\\"tema\\\":\\\"nosql\\\"}\"\n-- valor com prazo de validade (token de 30 s)\n> SET token:abc \"valido\" EX 30\nOK\n> TTL token:abc\n(integer) 27\n-- nao ha consulta pelo conteudo do valor\n> KEYS sessao:*\n1) \"sessao:victor\"\nO que observar\n• O valor é opaco: o sistema devolveu o JSON como texto, sem interpretá-lo.\n• A expiração (TTL) é um recurso nativo, adequado a sessões e tokens.\n• Cada comando responde em menos de um milissegundo (dados em memória).\n• Todo acesso parte da chave. O projeto das chaves faz o papel do esquema.\n\nDocumento: o valor deixa de ser opaco\n• O documento (JSON ou BSON) é um agregado que o sistema entende: é possível consultar\npor qualquer campo, criar índices secundários e atualizar uma parte sem reescrever o todo.\n• Documentos da mesma coleção podem ter estruturas diferentes. Isso é esquema flexível, e\nnão ausência de esquema: a responsabilidade pela forma dos dados migra para a aplicação,\nque valida na leitura.\n• O agregado é o documento. O particionamento é feito por uma chave de partição (shard key)\nescolhida em projeto. Essa escolha define quais consultas acessam um único nó e quais\nprecisam percorrer o conjunto.\n• Sistemas de referência: MongoDB, Couchbase, Amazon DocumentDB e Google Firestore.\n• Regra prática de modelagem: o que é acessado junto fica armazenado junto. Aninha-se o filho\nquando ele existe em função do pai. Referencia-se quando ele tem vida própria ou cresce sem\nlimite.\n\nDocumento: casos de uso e sinais de alerta\nCasos de uso típicos\n• Catálogo de produtos com atributos que\nvariam por categoria.\n• Perfis de usuário e gestão de conteúdo.\n• Eventos com estruturas heterogêneas.\n• Sistemas jovens, em que o esquema ainda\nmuda com frequência.\nSinais de alerta\n• Documentos que crescem sem limite (por\nexemplo, uma lista de eventos sempre\ncrescente).\n• Relacionamentos muitos-para-muitos por\ntoda parte.\n• Consultas que sempre cruzam coleções:\njunções existem, mas são caras.\n• Necessidade constante de transações entre\ndocumentos.\nO MongoDB oferece transações entre documentos desde a versão 4.0, mas o custo delas em\num conjunto particionado é alto. Essa tensão entre transação e escala é o problema que os\nsistemas NewSQL atacam.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 3,
+          "page_start": 16,
+          "page_end": 20
+        }
+      },
+      "nodes": [
+        {
+          "id": "Chave-Valor",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Get",
+          "type": "Operation",
+          "properties": {}
+        },
+        {
+          "id": "Put",
+          "type": "Operation",
+          "properties": {}
+        },
+        {
+          "id": "Delete",
+          "type": "Operation",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Amazon Dynamodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Particionamento Por Hash",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cache De Resultados",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Sessões De Usuário",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Tokens Com Prazo De Expiração",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Carrinho De Compras",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Contadores",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Filas Simples",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Buscar Por Atributo Do Valor",
+          "type": "Limitation",
+          "properties": {}
+        },
+        {
+          "id": "Relacionamentos Entre Chaves",
+          "type": "Limitation",
+          "properties": {}
+        },
+        {
+          "id": "Transações Envolvendo Várias Chaves",
+          "type": "Limitation",
+          "properties": {}
+        },
+        {
+          "id": "Relatórios E Agregações",
+          "type": "Limitation",
+          "properties": {}
+        },
+        {
+          "id": "Banco Relacional",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Json",
+          "type": "Format",
+          "properties": {}
+        },
+        {
+          "id": "Bson",
+          "type": "Format",
+          "properties": {}
+        },
+        {
+          "id": "Esquema Flexível",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Couchbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Amazon Documentdb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Google Firestore",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Catálogo De Produtos",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Perfis De Usuário",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Gestão De Conteúdo",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Eventos Com Estruturas Heterogêneas",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Documentos Que Crescem Sem Limite",
+          "type": "Alert signal",
+          "properties": {}
+        },
+        {
+          "id": "Relacionamentos Muitos-Para-Muitos",
+          "type": "Alert signal",
+          "properties": {}
+        },
+        {
+          "id": "Consultas Que Cruzam Coleções",
+          "type": "Alert signal",
+          "properties": {}
+        },
+        {
+          "id": "Necessidade De Transações Entre Documentos",
+          "type": "Alert signal",
+          "properties": {}
+        },
+        {
+          "id": "Newsql",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Índices Secundários",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Shard Key",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Get",
+            "type": "Operation"
+          },
+          "type": "HAS_OPERATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Put",
+            "type": "Operation"
+          },
+          "type": "HAS_OPERATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Delete",
+            "type": "Operation"
+          },
+          "type": "HAS_OPERATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Amazon Dynamodb",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Particionamento Por Hash",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cache De Resultados",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Sessões De Usuário",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Tokens Com Prazo De Expiração",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Carrinho De Compras",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Contadores",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Filas Simples",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Buscar Por Atributo Do Valor",
+            "type": "Limitation"
+          },
+          "type": "HAS_LIMITATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Relacionamentos Entre Chaves",
+            "type": "Limitation"
+          },
+          "type": "HAS_LIMITATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Transações Envolvendo Várias Chaves",
+            "type": "Limitation"
+          },
+          "type": "HAS_LIMITATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Relatórios E Agregações",
+            "type": "Limitation"
+          },
+          "type": "HAS_LIMITATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "target": {
+            "id": "Banco Relacional",
+            "type": "System"
+          },
+          "type": "COMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Json",
+            "type": "Format"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Bson",
+            "type": "Format"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Esquema Flexível",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Índices Secundários",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Shard Key",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Couchbase",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Amazon Documentdb",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Google Firestore",
+            "type": "System"
+          },
+          "type": "IMPLEMENTED_BY",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Catálogo De Produtos",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Perfis De Usuário",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Gestão De Conteúdo",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventos Com Estruturas Heterogêneas",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Documentos Que Crescem Sem Limite",
+            "type": "Alert signal"
+          },
+          "type": "HAS_ALERT_SIGNAL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Relacionamentos Muitos-Para-Muitos",
+            "type": "Alert signal"
+          },
+          "type": "HAS_ALERT_SIGNAL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consultas Que Cruzam Coleções",
+            "type": "Alert signal"
+          },
+          "type": "HAS_ALERT_SIGNAL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Necessidade De Transações Entre Documentos",
+            "type": "Alert signal"
+          },
+          "type": "HAS_ALERT_SIGNAL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Newsql",
+            "type": "System"
+          },
+          "type": "CONTRASTS_WITH",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Demonstração 2 · MongoDB\n$ docker exec -it demo-mongo mongosh --quiet\n> use aula\n-- dois documentos com formas diferentes, mesma colecao\n> db.alunos.insertOne({ nome: \"Ana\", nivel: \"MSc\",\ndisciplinas: [{ sigla: \"BDD\", nota: 95 }] })\n> db.alunos.insertOne({ nome: \"Bruno\",\norientador: \"Victor\", bolsa: true })\n-- consulta por campo aninhado\n> db.alunos.find({ \"disciplinas.sigla\": \"BDD\" })\n[ { nome: 'Ana', ... disciplinas: [ ... ] } ]\n-- atualizacao parcial do agregado\n> db.alunos.updateOne({ nome: \"Ana\" },\n{ $push: { disciplinas: { sigla: \"IA\" } } })\nO que observar\n• Não houve criação prévia de tabela: a coleção surgiu no primeiro insert.\n• Os dois documentos têm estruturas diferentes e convivem na mesma coleção.\n• Ao contrário do Redis, o sistema interpreta o valor: a consulta filtra por um campo aninhado.\n• A atualização alterou uma parte do documento sem reescrever o agregado.\n\nFamília de colunas: o modelo do Bigtable\n• Definição do artigo original: um mapa esparso, distribuído, persistente e multidimensional,\nordenado pela chave da linha.\n• Cada linha é identificada por uma chave (row key). As colunas são agrupadas em famílias\ndefinidas no esquema. Dentro de cada família, as colunas são dinâmicas: cada linha pode ter\nas suas.\n• O modelo é esparso: uma linha ocupa espaço apenas das colunas que possui.\nMilhões de\ncolunas possíveis, poucas presentes em cada linha.\n• A escrita é otimizada, e essa é a razão pela qual Cassandra e Hbase suportam a ingestão\nmassiva de dados.\n• Sistemas de referência: Cassandra, HBase, Google Bigtable e ScyllaDB.\n• Uma forma de pensar no modelo: uma tabela muito grande ordenada pela chave, em que\ncada linha é um agregado largo e esparso. Menos flexível que o documento para consultar,\nmais previsível para escalar.\n\nAtenção: família de colunas não é\narmazenamento colunar\nFamília de colunas (wide-column)\n• Cassandra, HBase, Bigtable.\n• Cargas transacionais em escala massiva.\n• Acesso pontual pela chave da linha: um\nagregado por vez.\n• Otimizado para escrita intensa e leitura\ndirigida pela chave.\nArmazenamento colunar analítico\n• Parquet, ORC e os data warehouses em\ngeral.\n• Cargas analíticas: agregações sobre bilhões\nde linhas.\n• Percorre colunas inteiras e ignora as demais.\n• Alta compressão por coluna, escrita em\nlotes.\n• O nome parecido causa confusão frequente, inclusive em artigos publicados. São\notimizações diferentes para problemas distintos.\n\nCassandra: como os dados se distribuem\n• Os nós formam um anel lógico. O hash da chave de partição posiciona cada partição no anel\n(consistent hashing), e a entrada de um novo nó move o mínimo de dados.\n• Não existe nó mestre: qualquer nó aceita leituras e escritas e coordena a operação. É a\narquitetura do Dynamo aplicada ao modelo de dados do Bigtable.\n• Fator de replicação N: cada partição reside em N nós consecutivos do anel. Com N igual a 3, o\nconjunto sobrevive à perda de nós sem perda de dados.\n• A modelagem é dirigida pela consulta: a tabela é desenhada para a consulta que precisa\natender. Havendo duas consultas diferentes, duplicam-se os dados em duas tabelas. A\nnormalização dá lugar à desnormalização planejada.\nTrata-se de alocação com replicação parcial, em que a decisão de posicionamento saiu do projetista e passou\npara a função de hash.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 4,
+          "page_start": 21,
+          "page_end": 24
+        }
+      },
+      "nodes": [
+        {
+          "id": "Mongodb",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Google Bigtable",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Scylladb",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Parquet",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Orc",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Document Model",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Wide-Column Model",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Columnar Storage Model",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistent Hashing",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replication",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Partitioning",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Query-Driven Modeling",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Denormalization",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sparse Data",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Massive Data Ingestion",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Transactional Workloads",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Analytical Workloads",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Ana",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Bruno",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Victor",
+          "type": "Person",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Document Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Wide-Column Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hbase",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Wide-Column Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Google Bigtable",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Wide-Column Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Scylladb",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Wide-Column Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Parquet",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Columnar Storage Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Orc",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Columnar Storage Model",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Consistent Hashing",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Replication",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Partitioning",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Query-Driven Modeling",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Denormalization",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Wide-Column Model",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Sparse Data",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Massive Data Ingestion",
+            "type": "Concept"
+          },
+          "type": "OPTIMIZED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hbase",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Massive Data Ingestion",
+            "type": "Concept"
+          },
+          "type": "OPTIMIZED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Transactional Workloads",
+            "type": "Concept"
+          },
+          "type": "SUPPORTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Columnar Storage Model",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Analytical Workloads",
+            "type": "Concept"
+          },
+          "type": "OPTIMIZED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamo",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Cassandra",
+            "type": "Technology"
+          },
+          "type": "INFLUENCED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ana",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Mongodb",
+            "type": "Technology"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bruno",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Mongodb",
+            "type": "Technology"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bruno",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Victor",
+            "type": "Person"
+          },
+          "type": "ADVISOR",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Grafo: quando as conexões são o dado\n• No modelo de grafo de propriedades, nós, relacionamentos e propriedades são elementos de primeira\nclasse.\n• O relacionamento é armazenado como ponteiro físico entre registros, e não recomputado por junção a\ncada consulta.\n• Consequência: percorrer k passos custa proporcionalmente aos vizinhos visitados, e não ao tamanho total\nda base. No relacional, cada passo é mais uma junção, e o custo cresce com as tabelas inteiras.\n• Não é um modelo orientado a agregado: o valor está distribuído nas conexões. Por isso, fragmentar um\ngrafo entre nós é genuinamente difícil: qualquer corte atravessa arestas, e as travessias passam a saltar\nentre servidores.\n• Sistemas: Neo4j, Amazon Neptune, Memgraph. Linguagens de consulta: Cypher, Gremlin e o padrão ISO\nGQL (2024).\n• Um teste rápido para escolher grafo: a pergunta do negócio tem a forma quem se conecta a quem, por\nquais caminhos? Se sim, o modelo é candidato natural. Se não, provavelmente não é.\n\nGrafo: casos de uso e a ligação com integração de dados\n• Aplicações típicas: recomendação, detecção de fraude por padrões de conexão, redes sociais, análise de\ndependências e autorização baseada em relações.\nO exemplo clássico: amigos dos amigos com profundidade 3. No relacional, é uma junção recursiva cujo\ncusto cresce rapidamente com a profundidade. Em Cypher, é um padrão de caminho declarado em uma\nlinha.\n• O outro ramo da família: RDF e os armazéns de triplas, em que todo dado é uma tripla sujeito, predicado e\nobjeto, consultada com SPARQL. É a base da web semântica e das ontologias formais.\nNa aula sobre LLM, os grafos de conhecimento são construídos sobre esses modelos. Eles sustentam a\ntécnica de GraphRAG e conversam diretamente com os mediadores que estudamos em integração de dados.\nUm grafo de conhecimento é, na prática, um esquema global materializado.\n\nDemonstração 3 · Neo4j\n-- navegador: http://localhost:7474 (neo4j / aula-nosql)\n-- mini grafo academico\nCREATE (v:Prof {nome:'Victor'})\nCREATE (a:Aluno {nome:'Ana'}), (b:Aluno {nome:'Bruno'})\nCREATE (d:Disc {sigla:'BDD'}), (e:Disc {sigla:'IA'})\nCREATE (v)-[:ORIENTA]->(a), (v)-[:ORIENTA]->(b),\n(a)-[:CURSA]->(d), (b)-[:CURSA]->(d),\n(b)-[:CURSA]->(e)\n-- travessia de 2 passos: disciplinas dos orientandos\nMATCH (:Prof {nome:'Victor'})-[:ORIENTA]->(al)-[:CURSA]->(di)\nRETURN al.nome, di.sigla\n-- colegas de disciplina de Ana\nMATCH (:Aluno {nome:'Ana'})-[:CURSA]->()<-[:CURSA]-(colega)\nRETURN DISTINCT colega.nome\nO que observar\n• O navegador desenha os nós e as arestas.\n• A travessia de dois passos é um padrão declarado na consulta, não uma junção montada pelo programador.\n• Aumentar a profundidade da busca custa editar um número no padrão, não reescrever a consulta.\n\nPersistência poliglota: o sistema real usa várias famílias\n• Um mesmo produto costuma combinar vários armazenamentos, cada um na função que desempenha\nmelhor.\n• Exemplo de comércio eletrônico:\n– Catálogo de produtos em banco de documentos (atributos variam por categoria).\n– Carrinho e sessão em chave-valor (acesso pela chave, expiração, latência mínima).\n– Recomendação e detecção de fraude em grafo (o valor está nas conexões).\n– Pedidos e pagamento no relacional (transações e integridade acima de tudo).\n– Análise e relatórios em armazenamento colunar (varreduras massivas de poucas colunas).\n• O custo dessa combinação: manter os armazenamentos coerentes entre si passa a ser responsabilidade da\narquitetura, por meio de eventos e captura de mudanças (CDC).",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 5,
+          "page_start": 25,
+          "page_end": 28
+        }
+      },
+      "nodes": [
+        {
+          "id": "Grafo De Propriedades",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Nó",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Relacionamento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Propriedade",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Neo4J",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Amazon Neptune",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Memgraph",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Cypher",
+          "type": "Language",
+          "properties": {}
+        },
+        {
+          "id": "Gremlin",
+          "type": "Language",
+          "properties": {}
+        },
+        {
+          "id": "Gql",
+          "type": "Language",
+          "properties": {}
+        },
+        {
+          "id": "Rdf",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Armazém De Triplas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sparql",
+          "type": "Language",
+          "properties": {}
+        },
+        {
+          "id": "Web Semântica",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Ontologia",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Grafo De Conhecimento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Graphrag",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Recomendação",
+          "type": "Usecase",
+          "properties": {}
+        },
+        {
+          "id": "Detecção De Fraude",
+          "type": "Usecase",
+          "properties": {}
+        },
+        {
+          "id": "Rede Social",
+          "type": "Usecase",
+          "properties": {}
+        },
+        {
+          "id": "Análise De Dependências",
+          "type": "Usecase",
+          "properties": {}
+        },
+        {
+          "id": "Autorização Baseada Em Relações",
+          "type": "Usecase",
+          "properties": {}
+        },
+        {
+          "id": "Victor",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Ana",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Bruno",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Bdd",
+          "type": "Discipline",
+          "properties": {}
+        },
+        {
+          "id": "Ia",
+          "type": "Discipline",
+          "properties": {}
+        },
+        {
+          "id": "Persistência Poliglota",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Banco De Documentos",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Chave-Valor",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Banco Relacional",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Armazenamento Colunar",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Captura De Mudanças",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cdc",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Comércio Eletrônico",
+          "type": "Domain",
+          "properties": {}
+        },
+        {
+          "id": "Catálogo De Produtos",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Carrinho",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sessão",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Pedidos",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Pagamento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Análise E Relatórios",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Nó",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Relacionamento",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Propriedade",
+            "type": "Concept"
+          },
+          "type": "CONTAINS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Amazon Neptune",
+            "type": "System"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Memgraph",
+            "type": "System"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cypher",
+            "type": "Language"
+          },
+          "target": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "type": "QUERIES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Gremlin",
+            "type": "Language"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "QUERIES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Gql",
+            "type": "Language"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "QUERIES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Rdf",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Armazém De Triplas",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sparql",
+            "type": "Language"
+          },
+          "target": {
+            "id": "Armazém De Triplas",
+            "type": "Concept"
+          },
+          "type": "QUERIES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Web Semântica",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Rdf",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ontologia",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Rdf",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo De Conhecimento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "BASED_ON",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Grafo De Conhecimento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Rdf",
+            "type": "Concept"
+          },
+          "type": "BASED_ON",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Graphrag",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Grafo De Conhecimento",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Recomendação",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Detecção De Fraude",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Rede Social",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Análise De Dependências",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Autorização Baseada Em Relações",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Victor",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Ana",
+            "type": "Person"
+          },
+          "type": "ORIENTA",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Victor",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Bruno",
+            "type": "Person"
+          },
+          "type": "ORIENTA",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ana",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Bdd",
+            "type": "Discipline"
+          },
+          "type": "CURSA",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bruno",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Bdd",
+            "type": "Discipline"
+          },
+          "type": "CURSA",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bruno",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Ia",
+            "type": "Discipline"
+          },
+          "type": "CURSA",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Banco De Documentos",
+            "type": "System"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "System"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Banco Relacional",
+            "type": "System"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Armazenamento Colunar",
+            "type": "System"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Catálogo De Produtos",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Carrinho",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Sessão",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Pedidos",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Pagamento",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Comércio Eletrônico",
+            "type": "Domain"
+          },
+          "target": {
+            "id": "Análise E Relatórios",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Catálogo De Produtos",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Banco De Documentos",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Carrinho",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sessão",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Recomendação",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Detecção De Fraude",
+            "type": "Usecase"
+          },
+          "target": {
+            "id": "Grafo De Propriedades",
+            "type": "Concept"
+          },
+          "type": "APPLICATION",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pedidos",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Banco Relacional",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pagamento",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Banco Relacional",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Análise E Relatórios",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Armazenamento Colunar",
+            "type": "System"
+          },
+          "type": "STORED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Persistência Poliglota",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cdc",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cdc",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Captura De Mudanças",
+            "type": "Concept"
+          },
+          "type": "SAME_AS",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Síntese: as quatro famílias lado a lado\nChave-valor Documento Fam. de colunas Grafo\nUnidade de dados par chave e valor opaco documento JSON (agregado) linha larga e esparsa nós e relacionamentos\nConsulta somente pela chave por qualquer campo, índices pela chave da linha padrões de caminho\nDistribuição hash da chave chave de partição hash da chave de partição difícil de particionar\nSistemas Redis, DynamoDB MongoDB, Couchbase Cassandra, HBase Neo4j, Neptune\nCaso típico cache, sessão catálogo, perfil telemetria, escrita massiva fraude, recomendação\n\nParte 3 · Teorema CAP\nA taxonomia organizou os modelos de dados. Esta parte organiza as garantias: o que um\nsistema distribuído é obrigado a sacrificar quando a rede falha, e por que essa escolha\ncaracteriza famílias inteiras de sistemas.\nRoteiro: 1. Por que NoSQL?   2. Taxonomia   3. Teorema CAP   4. Consistência   5. Síntese\n\nPartições de rede acontecem\n• Partição de rede: os nós continuam funcionando, mas a comunicação entre grupos deles falha. O\nconjunto se divide em ilhas que não se enxergam.\nCausas reais: falha de comutador ou cabo, saturação de enlace, pausas longas do coletor de lixo que fazem\num nó parecer inativo, queda de uma zona inteira de um provedor de nuvem.\n• Em um conjunto pequeno no mesmo rack, o evento é raro. Em centenas de nós espalhados por vários\ncentros de dados, é rotina estatística: em algum ponto, sempre há algo particionado.\n• A pergunta da qual nenhum projeto distribuído escapa:\ndurante a partição, os dois lados continuam\natendendo? Ou algum lado deixa de responder para não fornecer um dado possivelmente desatualizado?\nÉ essa pergunta que o teorema CAP formaliza. Ele não afirma que sistemas distribuídos são inviáveis.\nAfirma apenas que, no momento da partição, existe uma escolha inevitável, que não pode ser ignorada.\n\nO enunciado, com as definições precisas\n• Consistência (C): toda leitura enxerga a escrita mais recente, como se existisse uma única cópia do dado\n(linearizabilidade).\n• Disponibilidade (A): todo nó em funcionamento responde a toda requisição com uma resposta válida, em\ntempo finito. Responder com erro, ou não responder, viola a disponibilidade.\n• Tolerância a partições (P): o sistema continua operando mesmo quando a rede perde mensagens entre\ngrupos de nós.\n• O teorema: nenhum sistema distribuído garante as três propriedades ao mesmo tempo. Conjectura de\nBrewer (2000), prova formal de Gilbert e Lynch (2002).\n• Como a rede real falha, a tolerância a partições não é opcional. A escolha efetiva é entre consistência e\ndisponibilidade no momento em que a partição ocorre.\n\nA prova cabe em um diagrama\nNó G1\nvalor = v1 (novo)\nNó G2\nvalor = v0 (antigo)X\npartição: a replicação de v1 não chega a G2\na escrita de v1 chega em G1 a leitura chega em G2\n• Opção 1: G2 responde com v0. O sistema permanece disponível, mas a leitura viu um valor antigo. Sacrificou a\nconsistência (\ncaminho AP).\n• Opção 2: G2 espera ou devolve erro. O sistema nunca fornece dado desatualizado, mas parte dele deixou de\nresponder. Sacrificou a disponibilidade (\ncaminho CP).\n• Enquanto a rede estiver dividida, não existe terceira opção. Essa é a essência da prova.\n\nO mal-entendido clássico: escolha 2 de 3\n• A versão popular do teorema diz: escolha duas propriedades entre três. Ela erra em dois pontos.\n• Primeiro: a tolerância a partições não é uma opção de projeto, é um fato da rede.\n– Um sistema distribuído que se declare CA, abrindo mão de tolerar partições, simplesmente deixa de\nfuncionar corretamente quando a partição vier. Na prática, a categoria não existe.\n• Segundo: fora da partição, não há sacrifício algum.\n– Um sistema bem projetado entrega consistência e disponibilidade simultaneamente em operação\nnormal. O teorema só age durante a falha.\n• A leitura correta: quando (e não se) a rede particionar, o que o seu sistema sacrifica, e com que extensão\nde dano?",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 6,
+          "page_start": 29,
+          "page_end": 34
+        }
+      },
+      "nodes": [
+        {
+          "id": "Teorema Cap",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Disponibilidade",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Tolerância A Partições",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Partição De Rede",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sistema Distribuído",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Linearizabilidade",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Brewer",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Gilbert",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Lynch",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Couchbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Neo4J",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Neptune",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Chave-Valor",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Documento",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Família De Colunas",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Grafo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cache",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Sessão",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Catálogo",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Perfil",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Telemetria",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Fraude",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Recomendação",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "DEFINES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Disponibilidade",
+            "type": "Concept"
+          },
+          "type": "DEFINES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Tolerância A Partições",
+            "type": "Concept"
+          },
+          "type": "DEFINES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Linearizabilidade",
+            "type": "Concept"
+          },
+          "type": "RELATED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Partição De Rede",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Sistema Distribuído",
+            "type": "Concept"
+          },
+          "type": "AFFECTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partição De Rede",
+            "type": "Concept"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Brewer",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PROPOSED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Gilbert",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PROVED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Lynch",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "PROVED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Chave-Valor",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Couchbase",
+            "type": "System"
+          },
+          "target": {
+            "id": "Documento",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Família De Colunas",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hbase",
+            "type": "System"
+          },
+          "target": {
+            "id": "Família De Colunas",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "target": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neptune",
+            "type": "System"
+          },
+          "target": {
+            "id": "Grafo",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cache",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "target": {
+            "id": "Sessão",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Catálogo",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Perfil",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Telemetria",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "target": {
+            "id": "Fraude",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Neo4J",
+            "type": "System"
+          },
+          "target": {
+            "id": "Recomendação",
+            "type": "Concept"
+          },
+          "type": "USED_FOR",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Os dois caminhos na prática\nSistemas que preferem consistência (CP)\n• Durante a partição, o lado minoritário deixa de atender para\nnão divergir.\n• Exemplos: HBase, MongoDB na configuração padrão,\nZooKeeper.\n• Usos naturais: dinheiro, estoque, reservas, eleição de líder,\nmetadados de coordenação.\n• Custo: indisponibilidade parcial visível durante a falha.\nSistemas que preferem disponibilidade (AP)\n• Todos os lados continuam respondendo, aceitando dados\ndesatualizados e conflitos a reconciliar.\n• Exemplos: Cassandra e DynamoDB na configuração padrão,\nRiak, o DNS da internet.\n• Usos naturais: carrinho, feed de notícias, telemetria,\ncontadores.\n• Custo: anomalias temporárias e trabalho de reconciliação.\nCuidado com os rótulos: muitos sistemas são configuráveis por operação. CP e AP descrevem o\ncomportamento padrão, não uma identidade fixa do produto.\n\nPACELC: o compromisso que existe mesmo sem falha\n• Formulação de Abadi (2012): se há Partição (P), escolhe-se entre disponibilidade (A) e consistência (C).\nSenão (Else), escolhe-se entre Latência (L) e Consistência (C).\nO motivo: consistência forte exige coordenar as réplicas antes de confirmar cada operação, e cada\ncoordenação custa idas e voltas na rede. Réplicas em continentes diferentes pagam esse preço em centenas\nde milissegundos.\nClassificações típicas: Dynamo, Cassandra e Riak são PA/EL (disponibilidade na falha, latência no dia a dia).\nHBase e Bigtable são PC/EC. O Spanner é PC/EC por decisão explícita: paga latência para entregar\nconsistência global.\nPor que o PACELC importa mais que o CAP no cotidiano: partições são raras, mas o custo de latência incide\nsobre toda requisição. A maior parte das decisões de consistência é tomada pensando no else.\n\nACID e BASE: dois contratos com a aplicação\nACID\n• Atomicidade, Consistência, Isolamento e\nDurabilidade.\n• O banco assume a complexidade: a aplicação confia\nno contrato.\n• Par natural dos sistemas CP e do modelo relacional.\n• Todo SGBD relacional é ACID\nBASE\n• Basicamente disponível: o sistema responde, ainda\nque degradado.\n• Estado flexível (soft state): o estado pode mudar\nsem entrada nova, pelas réplicas em convergência.\n• Consistência eventual: sem novas escritas, as\nréplicas convergem.\n• A aplicação assume parte da complexidade:\nconflitos, repetições, idempotência.\nBASE é menos um teorema e mais um estilo de projeto.\nA pergunta útil nunca é “ACID” ou “BASE” em abstrato, e sim:\nqual é o custo de uma anomalia neste dado\nespecífico?\n\nDemonstração 4a · O teorema CAP no terminal\n-- cluster: 3 nos Cassandra, keyspace com RF = 3\n$ docker exec -it cass1 nodetool status   (3x UN)\ncqlsh> CONSISTENCY QUORUM;   -- exige 2 de 3\ncqlsh> UPDATE saldo SET valor=100 WHERE id=1;  -- ok\n-- interrompemos a comunicacao de um no\n$ docker pause cass3\ncqlsh> UPDATE saldo SET valor=90 WHERE id=1;   -- ok (2 de 3)\n-- segundo no fora: quorum impossivel\n$ docker pause cass2\ncqlsh> UPDATE saldo SET valor=80 WHERE id=1;\nNoHostAvailable: not enough replicas\n(2 required, 1 alive)\ncqlsh> CONSISTENCY ONE;\ncqlsh> UPDATE saldo SET valor=80 WHERE id=1;   -- ok\n$ docker unpause cass2 cass3\nO que observar\n• Com QUORUM, o sistema preferiu falhar a aceitar uma escrita que não pode garantir: sacrificou disponibilidade (comportamento CP).\n• Com ONE, o mesmo sistema aceitou a escrita com um único nó: sacrificou consistência (comportamento AP).\n• Mesma tabela, mesmo cluster, mesma partição: a escolha do teorema foi feita por operação, com uma linha.\n• Após reativar os nós, as réplicas convergem sozinhas. Essa convergência é a consistência eventual.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 7,
+          "page_start": 35,
+          "page_end": 38
+        }
+      },
+      "nodes": [
+        {
+          "id": "Cap Theorem",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Pacelc Theorem",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Acid",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Base",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Availability",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Partition Tolerance",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Latency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Eventual Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cp Systems",
+          "type": "Category",
+          "properties": {}
+        },
+        {
+          "id": "Ap Systems",
+          "type": "Category",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Zookeeper",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dns",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Bigtable",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Spanner",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Atomicity",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Isolation",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Durability",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Availability Degraded",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Soft State",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Relational Database",
+          "type": "Category",
+          "properties": {}
+        },
+        {
+          "id": "Money",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Inventory",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Reservations",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Leader Election",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Coordination Metadata",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Shopping Cart",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "News Feed",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Telemetry",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Counters",
+          "type": "Use case",
+          "properties": {}
+        },
+        {
+          "id": "Abadi",
+          "type": "Person",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Availability",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "EXTENDS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Latency",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "PREFERS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "PREFERS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Availability",
+            "type": "Concept"
+          },
+          "type": "PREFERS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "PREFERS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hbase",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Zookeeper",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "target": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dns",
+            "type": "System"
+          },
+          "target": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bigtable",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Spanner",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "BELONGS_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Money",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Inventory",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Reservations",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Leader Election",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Coordination Metadata",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Shopping Cart",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "News Feed",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Telemetry",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "target": {
+            "id": "Counters",
+            "type": "Use case"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Atomicity",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Isolation",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Durability",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cp Systems",
+            "type": "Category"
+          },
+          "type": "ASSOCIATED_WITH",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Acid",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Relational Database",
+            "type": "Category"
+          },
+          "type": "ASSOCIATED_WITH",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Base",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Availability Degraded",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Base",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Soft State",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Base",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "COMPRISES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Base",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Ap Systems",
+            "type": "Category"
+          },
+          "type": "ASSOCIATED_WITH",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "TYPE_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Abadi",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Pacelc Theorem",
+            "type": "Concept"
+          },
+          "type": "FORMULATED",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Perguntas para discussão (Parte 3)\n1. Por que a categoria CA distribuído é considerada vazia na prática? O que aconteceria com um\nsistema assim no dia em que a rede particionasse?\n2. Considere dois sistemas: a reserva de assentos de um teatro e o feed de notícias de um\naplicativo. Para cada um, o que você sacrificaria durante uma partição, e como o usuário\nperceberia esse sacrifício?\n3. Segundo o PACELC, por que a consistência forte tem custo mesmo com a rede saudável?\nOnde esse custo aparece para o usuário?\n\nRespostas comentadas (Parte 3)\n1. Porque abrir mão da tolerância a partições equivale a supor que a rede nunca falha, e ela\nfalha. Na partição, um sistema projetado como CA ou diverge silenciosamente (perdeu a\nconsistência sem admitir) ou trava por inteiro (perdeu a disponibilidade). Ele apenas não\nescolheu o sacrifício de forma consciente.\n2. Reserva de assentos: sacrifica-se disponibilidade (CP), porque vender o mesmo assento duas\nvezes custa mais caro do que exibir uma mensagem de tente novamente. Feed: sacrifica-se\nconsistência (AP), porque uma publicação atrasada passa despercebida, enquanto um feed\nfora do ar é imediatamente notado.\n3. Porque confirmar uma escrita consistente exige coordenar réplicas antes de responder, e\ncada coordenação é uma ida e volta na rede. Com réplicas geograficamente distantes, isso se\nconverte em centenas de milissegundos adicionais em cada operação, o tempo todo, na\nforma de páginas e transações mais lentas.\n\nParte 4 · Consistência: do forte ao eventual\nO teorema CAP mostrou que existe uma escolha. Esta parte mostra que a escolha não é\nbinária: entre o modelo forte e o eventual há um espectro de garantias, e um mecanismo,\no quórum, para ajustá-las por operação.\nRoteiro: 1. Por que NoSQL?   2. Taxonomia   3. Teorema CAP   4. Consistência   5. Síntese\n\nConsistência é um espectro\n• Quanto mais forte a garantia, mais coordenação entre réplicas e mais latência. Quanto mais\nfraca, menos coordenação e mais anomalias visíveis para a aplicação.\n• Consistência eventual: se as escritas cessarem, todas as réplicas convergem para o mesmo\nvalor. Nada é prometido sobre quando isso ocorre, nem sobre o que se lê no caminho.\n• É a garantia mais fraca que ainda é útil. Sozinha, ela permite ler valores antigos, observar o\ntempo retroceder entre leituras e perder de vista a própria escrita.\n• Por isso, os sistemas maduros oferecem degraus intermediários, em geral por sessão, que\neliminam as anomalias mais incômodas sem pagar o preço da coordenação global.\n\nGarantias intermediárias que preservam a experiência\ndo usuário\n• Read your writes: quem escreveu lê o que escreveu.\n– Exemplo: você comenta em uma publicação e o seu comentário aparece imediatamente\npara você, ainda que demore alguns segundos para os demais.\n• Leituras monotônicas: o tempo não retrocede entre leituras sucessivas.\n– Exemplo: ao recarregar a página, você nunca vê menos mensagens do que via antes (o\nsintoma clássico de leituras alternando entre réplicas defasadas).\n• Consistência causal: quem observou a causa observa o efeito depois dela.\n– Exemplo: ninguém enxerga a resposta de uma pergunta antes de enxergar a própria\npergunta.\n• A consistência eventual pura permite violar as três. Sistemas AP bem projetados oferecem\nessas garantias no escopo da sessão, com custo de coordenação pequeno.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 8,
+          "page_start": 39,
+          "page_end": 43
+        }
+      },
+      "nodes": [
+        {
+          "id": "Ca Category",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Network Partition",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Availability",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Partition Tolerance",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Theater Seat Reservation System",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "News Feed Application",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Pacelc Theorem",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Strong Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Network Latency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replica Coordination",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Nosql",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cap Theorem",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistency Spectrum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Eventual Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quorum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Read Your Writes",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Monotonic Reads",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Causal Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Session Scope",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Ap System",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cp System",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Ca Category",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Network Partition",
+            "type": "Concept"
+          },
+          "type": "FAILS_DURING",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ca Category",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "LACKS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "INVOLVES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Availability",
+            "type": "Concept"
+          },
+          "type": "INVOLVES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partition Tolerance",
+            "type": "Concept"
+          },
+          "type": "INVOLVES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Theater Seat Reservation System",
+            "type": "System"
+          },
+          "target": {
+            "id": "Cp System",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Theater Seat Reservation System",
+            "type": "System"
+          },
+          "target": {
+            "id": "Availability",
+            "type": "Concept"
+          },
+          "type": "SACRIFICES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "News Feed Application",
+            "type": "System"
+          },
+          "target": {
+            "id": "Ap System",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "News Feed Application",
+            "type": "System"
+          },
+          "target": {
+            "id": "Consistency",
+            "type": "Concept"
+          },
+          "type": "SACRIFICES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Strong Consistency",
+            "type": "Concept"
+          },
+          "type": "EXPLAINS_COST_OF",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Strong Consistency",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Replica Coordination",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replica Coordination",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Network Latency",
+            "type": "Concept"
+          },
+          "type": "CAUSES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistency Spectrum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Strong Consistency",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistency Spectrum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "INCLUDES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quorum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistency Spectrum",
+            "type": "Concept"
+          },
+          "type": "ADJUSTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Replica Coordination",
+            "type": "Concept"
+          },
+          "type": "MINIMIZES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Read Your Writes",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "STRENGTHENS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Monotonic Reads",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "STRENGTHENS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Causal Consistency",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "STRENGTHENS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Session Scope",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Read Your Writes",
+            "type": "Concept"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Session Scope",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Monotonic Reads",
+            "type": "Concept"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Session Scope",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Causal Consistency",
+            "type": "Concept"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Ap System",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Session Scope",
+            "type": "Concept"
+          },
+          "type": "OFFERS",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Onde as réplicas se coordenam: com líder ou sem líder\nReplicação com líder\n• Toda escrita passa pelo líder, que replica para os\nseguidores, de forma síncrona ou assíncrona.\n• Leituras podem ser atendidas pelos seguidores,\naceitando algum atraso de replicação.\n• A falha do líder dispara uma eleição (failover), um\nmomento operacional delicado.\n• Exemplos: MongoDB (replica set), HBase e o\nmundo relacional replicado.\nReplicação sem líder\n• Qualquer réplica aceita escrita. O coordenador\ncontata várias em paralelo (arquitetura do\nDynamo).\n• Não há eleição: a falha de um nó não interrompe o\nserviço.\n• Em contrapartida, escritas concorrentes em\nréplicas diferentes tornam-se rotina, e os conflitos\nexigem uma política de resolução.\n• Exemplos: Cassandra, Riak, DynamoDB.\nAmbos os arranjos são formas de replicação parcial, na terminologia do curso. O que muda é quem coordena\na escrita e em que momento o conflito é resolvido.\n\nQuóruns: os parâmetros N, R e W\n• Cada dado possui N réplicas. Uma escrita é confirmada por W réplicas. Uma leitura consulta\nR réplicas e adota a versão mais recente.\n• A condição do quórum: se R + W > N, os conjuntos de leitura e de escrita se intersectam.\nToda leitura encontra, portanto, pelo menos uma réplica com a escrita mais recente.\n• Com N = 3, W = 2 e R = 2: a soma 4 é maior que 3, e a leitura sempre alcança a última escrita.\nÉ o equilíbrio usual, tolerando um nó fora tanto na leitura quanto na escrita.\n• Com W = 3 e R = 1: escrita cara e leitura muito barata. Adequado a dados lidos o tempo todo e\nraramente alterados.\n• Com W = 1 e R = 1: a soma 2 não supera 3, e não há garantia de interseção. Máxima\nvelocidade e disponibilidade, com anomalias possíveis. Uma escolha consciente para\ntelemetria.\nObserve: é a regra prática da replicação (a razão entre leituras e atualizações) transformada em dois parâmetros ajustáveis por\noperação.\n\nConsistência ajustável por operação (Cassandra)\n• O nível de consistência é declarado a cada operação: ONE, QUORUM, ALL, LOCAL_QUORUM,\nentre outros. Cada requisição escolhe o próprio ponto do espectro.\n• A mesma tabela pode operar em regime AP para telemetria (nível ONE) e próxima de CP\npara um saldo (QUORUM na escrita e na leitura), sem alterar o esquema.\n• Em conjuntos com vários centros de dados, o LOCAL_QUORUM obtém quórum apenas no\ncentro de dados local: consistência razoável sem pagar a latência intercontinental em cada\noperação. É o lado else do PACELC em forma de parâmetro.\n• O nível ALL entrega a leitura mais forte do modelo, ao preço de qualquer nó indisponível\nderrubar a operação inteira.\n• Essa é a resposta madura ao teorema CAP: em vez de um sistema CP ou AP , um sistema em\nque cada operação declara quanta consistência está disposta a pagar.\n\nDemonstração 4b · Ajustando a consistência\ncqlsh> TRACING ON;   -- exibe a latencia real\ncqlsh> CONSISTENCY ONE;\ncqlsh> SELECT valor FROM aula.saldo WHERE id=1;\n-- 1 replica consultada, ~2 ms\ncqlsh> CONSISTENCY QUORUM;\ncqlsh> SELECT valor FROM aula.saldo WHERE id=1;\n-- 2 replicas consultadas, latencia maior\n-- leitura que conserta replica atrasada (read repair)\n$ docker pause cass3\ncqlsh> UPDATE aula.saldo SET valor=70 WHERE id=1;\n$ docker unpause cass3  -- cass3 guarda o valor antigo\ncqlsh> SELECT valor FROM aula.saldo WHERE id=1;  -- 70\n-- a leitura detectou a divergencia e corrigiu cass3\nO que observar\n• O rastreamento torna visível o custo do quórum: mais réplicas consultadas, mais latência. É o PACELC medido na tela.\n• A condição R + W > N em ação: com escrita e leitura em QUORUM, a leitura sempre alcança a última escrita.\n• O read repair fecha o ciclo: a convergência da consistência eventual é um mecanismo ativo, não uma expectativa.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 9,
+          "page_start": 44,
+          "page_end": 47
+        }
+      },
+      "nodes": [
+        {
+          "id": "Replicação Com Líder",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replicação Sem Líder",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Líder",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Seguidores",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Escrita",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Leitura",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Eleição",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Failover",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Mongodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Hbase",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamodb",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Coordenador",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Réplica",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Conflito",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Política De Resolução",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replicação Parcial",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quórum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "N",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "R",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "W",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência Eventual",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência Ajustável",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "One",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quorum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "All",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Local_Quorum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Read Repair",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Teorema Cap",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Pacelc",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Latência",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Disponibilidade",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistência",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Telemetria",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Centro De Dados",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Replicação Com Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Líder",
+            "type": "Concept"
+          },
+          "type": "HAS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação Com Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Seguidores",
+            "type": "Concept"
+          },
+          "type": "HAS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Escrita",
+            "type": "Concept"
+          },
+          "type": "HANDLES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Seguidores",
+            "type": "Concept"
+          },
+          "type": "REPLICATES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Seguidores",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Leitura",
+            "type": "Concept"
+          },
+          "type": "HANDLES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Failover",
+            "type": "Concept"
+          },
+          "type": "TRIGGERS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Mongodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Com Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hbase",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Com Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Réplica",
+            "type": "Concept"
+          },
+          "type": "HAS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Réplica",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Escrita",
+            "type": "Concept"
+          },
+          "type": "ACCEPTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Coordenador",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Réplica",
+            "type": "Concept"
+          },
+          "type": "CONTACTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Conflito",
+            "type": "Concept"
+          },
+          "type": "GENERATES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Conflito",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Política De Resolução",
+            "type": "Concept"
+          },
+          "type": "REQUIRES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamodb",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamo",
+            "type": "System"
+          },
+          "target": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação Com Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Replicação Parcial",
+            "type": "Concept"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replicação Sem Líder",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Replicação Parcial",
+            "type": "Concept"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quórum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "N",
+            "type": "Concept"
+          },
+          "type": "HAS_PARAMETER",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quórum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "R",
+            "type": "Concept"
+          },
+          "type": "HAS_PARAMETER",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quórum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "W",
+            "type": "Concept"
+          },
+          "type": "HAS_PARAMETER",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "One",
+            "type": "Concept"
+          },
+          "type": "HAS_LEVEL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Quorum",
+            "type": "Concept"
+          },
+          "type": "HAS_LEVEL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "All",
+            "type": "Concept"
+          },
+          "type": "HAS_LEVEL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Local_Quorum",
+            "type": "Concept"
+          },
+          "type": "HAS_LEVEL",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Local_Quorum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Centro De Dados",
+            "type": "Concept"
+          },
+          "type": "OPERATES_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Read Repair",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência Eventual",
+            "type": "Concept"
+          },
+          "type": "ENABLES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "target": {
+            "id": "Read Repair",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistência Ajustável",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Teorema Cap",
+            "type": "Concept"
+          },
+          "type": "ADDRESSES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Latência",
+            "type": "Concept"
+          },
+          "type": "RELATES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "RELATES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Disponibilidade",
+            "type": "Concept"
+          },
+          "type": "RELATES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "One",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Telemetria",
+            "type": "Concept"
+          },
+          "type": "SUITABLE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Quórum",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Consistência",
+            "type": "Concept"
+          },
+          "type": "ENSURES",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Quando réplicas divergem: três políticas de resolução\n• Última escrita vence (Last Write Wins): o maior timestamp prevalece e o restante é descartado.\n– Simples e silencioso: escritas concorrentes podem desaparecer sem aviso. É a política do Cassandra,\naplicada valor a valor.\n• Relógios vetoriais: detectam que duas escritas foram concorrentes (nenhuma tomou conhecimento da\noutra) e devolvem as duas versões para a aplicação decidir.\n– É o desenho do Dynamo original e do Riak.\n• CRDTs (tipos de dados replicados convergentes): estruturas em que a ordem de aplicação das operações\nnão altera o resultado final, como contadores e conjuntos.\n– Convergem por construção matemática. Usados no Riak e em versões distribuídas do Redis.\n• O caso documentado no artigo do Dynamo: conflitos no carrinho eram resolvidos pela união dos carrinhos,\ncom o efeito colateral admitido de um item removido poder reaparecer.\n\nComo a convergência acontece: três mecanismos\n• Read repair: a leitura que consulta várias réplicas compara as versões, responde com a mais recente e\natualiza as defasadas na mesma passada.\n– Foi o comportamento observado na Demonstração 4b.\n• Hinted handoff: se o nó de destino está indisponível, um vizinho guarda a escrita como pendência e a\nentrega quando ele retorna.\n– A escrita não se perde nem bloqueia a operação.\n• Anti-entropia com árvores de Merkle: um processo de fundo compara réplicas inteiras por meio de\nárvores de hash, trocando apenas os trechos divergentes.\n– Evita transferir o conjunto de dados completo a cada comparação.\n• Em resumo: consistência eventual não é ausência de garantia, é engenharia ativa de convergência. O\neventual tem três mecanismos em funcionamento contínuo.\n\nPerguntas para discussão (Parte 4)\n1. Um conjunto tem N = 3, W = 1 e R = 1. Descreva uma anomalia concreta que um usuário pode\npresenciar. Como corrigi-la alterando apenas R e W , e qual é o preço da correção?\n2. Por que a política de última escrita vence pode descartar uma escrita legítima mesmo com os\nrelógios de todos os nós perfeitamente sincronizados?\n3. Usuários relatam: eu comento e o meu comentário desaparece por alguns segundos. Que\ngarantia está faltando, e como um sistema AP a oferece sem se tornar CP?\nPense antes de avançar: as respostas comentadas estão no slide seguinte.\n\nRespostas comentadas (Parte 4)\n1. O usuário escreve (a operação é confirmada por uma réplica) e a leitura seguinte é atendida\npor outra réplica, que ainda não recebeu a escrita: o próprio dado dele sumiu. Correção:\nelevar W e R para 2, satisfazendo R + W > N. O preço é maior latência e menor tolerância a\nnós indisponíveis em cada operação.\n2. Porque o problema dessa política não é a precisão do relógio, e sim a concorrência: duas\nescritas simultâneas em réplicas diferentes são ambas legítimas, mas a política impõe uma\nordem total artificial e descarta uma delas em silêncio. Um relógio perfeito apenas escolhe a\nescrita descartada com mais exatidão.\n3. Falta a garantia de read your writes. A solução usual em sistemas AP é oferecê-la por sessão:\nas leituras daquele usuário são dirigidas à réplica que recebeu a escrita dele, ou exigem\nalcançar a versão que ele próprio gravou. A coordenação fica restrita à sessão, sem quórum\nglobal.\n\nParte 5 · Síntese e pontes\nO contraponto necessário (quando NoSQL é a escolha errada).\nRoteiro: 1. Por que NoSQL?   2. Taxonomia   3. Teorema CAP   4. Consistência   5. Síntese",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 10,
+          "page_start": 48,
+          "page_end": 52
+        }
+      },
+      "nodes": [
+        {
+          "id": "Last Write Wins",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Vector Clocks",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Crdts",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Read Repair",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Hinted Handoff",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Anti-Entropy With Merkle Trees",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cassandra",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Riak",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Redis",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Eventual Consistency",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Conflict Resolution",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Convergence",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Read Your Writes",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quorum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Session",
+          "type": "Concept",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Last Write Wins",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Conflict Resolution",
+            "type": "Concept"
+          },
+          "type": "POLICY_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Vector Clocks",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Conflict Resolution",
+            "type": "Concept"
+          },
+          "type": "POLICY_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Crdts",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Conflict Resolution",
+            "type": "Concept"
+          },
+          "type": "POLICY_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Last Write Wins",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cassandra",
+            "type": "System"
+          },
+          "type": "USED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Vector Clocks",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Dynamo",
+            "type": "System"
+          },
+          "type": "USED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Vector Clocks",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "type": "USED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Crdts",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Riak",
+            "type": "System"
+          },
+          "type": "USED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Crdts",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Redis",
+            "type": "System"
+          },
+          "type": "USED_IN",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Read Repair",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Convergence",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Hinted Handoff",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Convergence",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Anti-Entropy With Merkle Trees",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Convergence",
+            "type": "Concept"
+          },
+          "type": "MECHANISM_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Convergence",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Eventual Consistency",
+            "type": "Concept"
+          },
+          "type": "ENABLES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Read Your Writes",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Session",
+            "type": "Concept"
+          },
+          "type": "GUARANTEED_BY",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "source": {
+        "page_content": "Quando NoSQL é a escolha errada\n• Consultas imprevisíveis e relatórios cruzando entidades: o relacional com SQL continua\nsendo a melhor ferramenta nesse terreno.\n• Transações envolvendo várias entidades a todo momento: o custo de executá-las em um\nconjunto particionado raramente compensa.\n• Volume que cabe confortavelmente em um servidor, o que descreve a maior parte dos\nsistemas. Um PostgreSQL bem administrado atende a uma faixa muito ampla de aplicações.\n• Equipe pequena: operar um conjunto distribuído (monitoração, rebalanceamento,\natualizações, reparos) é um custo permanente que não aparece nos testes de desempenho.\n• Regra de projeto: começar no relacional e migrar para NoSQL a parte do sistema que\napresentar um problema concreto, quando ele aparecer, escolhendo a família adequada\nàquele problema.\n• A decisão deve partir do padrão de acesso aos dados, do custo de uma anomalia e da\ncapacidade de operação da equipe, e não da novidade da tecnologia.\n\nA teoria clássica dentro do NoSQL\nConceito clássico (Özsu e Valduriez) Onde ele aparece no NoSQL\nFragmentação horizontal primária Particionamento pela chave de partição (sharding)\nAlocação de fragmentos Posicionamento por consistent hashing no anel\nReplicação parcial Fator de replicação N por keyspace ou coleção\nRegra prática da replicação (leituras vs atualizações) O ajuste dos parâmetros R e W nos quóruns\nProcessamento de consultas distribuído Consulta dirigida à partição ou enviada a todas\n(scatter-gather)\nFragmentação vertical Famílias de colunas separando grupos de atributos\n\nReferências\n• ÖZSU, M. T.; VALDURIEZ, P. Principles of Distributed Database Systems. 4. ed. Springer, 2020. Capítulo de NoSQL, NewSQL e\npolystores.\n• CHANG, F. et al. Bigtable: A Distributed Storage System for Structured Data. OSDI, 2006.\n• DECANDIA, G. et al. Dynamo: Amazon's Highly Available Key-value Store. SOSP, 2007.\n• GILBERT, S.; LYNCH, N. Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services. SIGACT\nNews, 2002.\n• BREWER, E. CAP Twelve Years Later: How the Rules Have Changed. IEEE Computer, 2012.\n• ABADI, D. Consistency Tradeoffs in Modern Distributed Database System Design (PACELC). IEEE Computer, 2012.\n• SADALAGE, P.; FOWLER, M. NoSQL Distilled. Addison-Wesley, 2012.\n• KLEPPMANN, M. Designing Data-Intensive Applications. O'Reilly, 2017. Capítulos 5 e 9.",
+        "metadata": {
+          "source": "documents/Aula_NoSQL_CAP_Consistencia.pdf",
+          "chunk": 11,
+          "page_start": 53,
+          "page_end": 55
+        }
+      },
+      "nodes": [
+        {
+          "id": "Nosql",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Sql",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Postgresql",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Relational Database",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Distributed Database",
+          "type": "Technology",
+          "properties": {}
+        },
+        {
+          "id": "Sharding",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Replication",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Partitioning",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Consistent Hashing",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Quorum",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Scatter-Gather",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Column Families",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Horizontal Fragmentation",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Vertical Fragmentation",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Cap Theorem",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Pacelc",
+          "type": "Concept",
+          "properties": {}
+        },
+        {
+          "id": "Bigtable",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo",
+          "type": "System",
+          "properties": {}
+        },
+        {
+          "id": "Özsu",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Valduriez",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Chang",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Decandia",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Gilbert",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Lynch",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Brewer",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Abadi",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Sadalage",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Fowler",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Kleppmann",
+          "type": "Person",
+          "properties": {}
+        },
+        {
+          "id": "Principles Of Distributed Database Systems",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Bigtable: A Distributed Storage System For Structured Data",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Dynamo: Amazon'S Highly Available Key-Value Store",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Brewer'S Conjecture And The Feasibility Of Consistent, Available, Partition-Tolerant Web Services",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Cap Twelve Years Later: How The Rules Have Changed",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Consistency Tradeoffs In Modern Distributed Database System Design",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Nosql Distilled",
+          "type": "Publication",
+          "properties": {}
+        },
+        {
+          "id": "Designing Data-Intensive Applications",
+          "type": "Publication",
+          "properties": {}
+        }
+      ],
+      "relationships": [
+        {
+          "source": {
+            "id": "Nosql",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Distributed Database",
+            "type": "Technology"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sql",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Relational Database",
+            "type": "Technology"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Postgresql",
+            "type": "Technology"
+          },
+          "target": {
+            "id": "Relational Database",
+            "type": "Technology"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sharding",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Horizontal Fragmentation",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Partitioning",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Sharding",
+            "type": "Concept"
+          },
+          "type": "RELATED_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Consistent Hashing",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Partitioning",
+            "type": "Concept"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Replication",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Quorum",
+            "type": "Concept"
+          },
+          "type": "USES",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Scatter-Gather",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Distributed Database",
+            "type": "Technology"
+          },
+          "type": "TECHNIQUE_FOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Column Families",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Vertical Fragmentation",
+            "type": "Concept"
+          },
+          "type": "IMPLEMENTS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Distributed Database",
+            "type": "Technology"
+          },
+          "type": "APPLIES_TO",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Pacelc",
+            "type": "Concept"
+          },
+          "target": {
+            "id": "Cap Theorem",
+            "type": "Concept"
+          },
+          "type": "EXTENDS",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Bigtable",
+            "type": "System"
+          },
+          "target": {
+            "id": "Nosql",
+            "type": "Technology"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Dynamo",
+            "type": "System"
+          },
+          "target": {
+            "id": "Nosql",
+            "type": "Technology"
+          },
+          "type": "IS_A",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Özsu",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Principles Of Distributed Database Systems",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Valduriez",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Principles Of Distributed Database Systems",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Chang",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Bigtable: A Distributed Storage System For Structured Data",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Decandia",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Dynamo: Amazon'S Highly Available Key-Value Store",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Gilbert",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Brewer'S Conjecture And The Feasibility Of Consistent, Available, Partition-Tolerant Web Services",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Lynch",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Brewer'S Conjecture And The Feasibility Of Consistent, Available, Partition-Tolerant Web Services",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Brewer",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Cap Twelve Years Later: How The Rules Have Changed",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Abadi",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Consistency Tradeoffs In Modern Distributed Database System Design",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Sadalage",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Nosql Distilled",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Fowler",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Nosql Distilled",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        },
+        {
+          "source": {
+            "id": "Kleppmann",
+            "type": "Person"
+          },
+          "target": {
+            "id": "Designing Data-Intensive Applications",
+            "type": "Publication"
+          },
+          "type": "AUTHOR",
+          "properties": {}
+        }
+      ]
+    }
+  ]
+}
